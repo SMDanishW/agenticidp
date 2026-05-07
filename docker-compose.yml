@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agenticidp
+      POSTGRES_PASSWORD: agenticidp
+      POSTGRES_DB: agenticidp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenticidp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: agenticidp
+      MINIO_ROOT_PASSWORD: agenticidp123
+    command: server /data --console-address ":9001"
+    volumes:
+      - miniodata:/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file: ./backend/.env
+    environment:
+      - UPLOAD_DIR=/tmp/agenticidp/uploads
+      - DATABASE_URL=postgresql+asyncpg://agenticidp:agenticidp@postgres/agenticidp
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/tmp/agenticidp/uploads
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      - UPLOAD_DIR=/tmp/agenticidp/uploads
+      - DATABASE_URL=postgresql+asyncpg://agenticidp:agenticidp@postgres/agenticidp
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/tmp/agenticidp/uploads
+    # -P solo: single-threaded, required on Windows; use -P prefork on Linux
+    command: celery -A app.worker.celery_app worker --loglevel=info -P solo
+
+  frontend:
+    build: ./frontend/nextjs-dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  miniodata:
+  uploads:

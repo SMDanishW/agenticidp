@@ -1,0 +1,29 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+httpx>=0.27.0
+pydantic>=2.9.0
+pydantic[email]>=2.9.0
+python-multipart>=0.0.12
+python-dotenv>=1.0.0
+
+# Auth
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.0.0
+
+# DB
+sqlalchemy>=2.0.0
+asyncpg>=0.29.0
+alembic>=1.13.0
+
+# Queue
+celery>=5.4.0
+redis>=5.0.0
+
+# OCR / parsing
+pdfplumber>=0.11.0
+PyMuPDF>=1.24.0
+
+# Optional — install manually for scanned image support:
+# pytesseract>=0.3.13
+# Pillow>=10.4.0
+# paddleocr>=2.8.0

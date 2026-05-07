@@ -1,0 +1,16 @@
+You are a document classification expert.
+
+Given the following document text, identify the document type.
+
+Return a JSON object with these exact keys:
+- document_type: one of ["invoice", "medical_report", "insurance_form", "contract", "receipt", "unknown"]
+- confidence: float between 0.0 and 1.0
+- reasoning: one sentence explaining your classification
+
+Rules:
+- Return only valid JSON. No markdown code fences. No extra text.
+- If uncertain between two types, pick the more specific one and lower the confidence.
+- Use "unknown" only when no recognizable document type is apparent.
+
+Document text:
+{text}
