@@ -1,4 +1,4 @@
-# AgenticIDP — Intelligent Document Processing
+# AgenticIDP: Intelligent Document Processing
 
 A self-healing multi-agent pipeline for extracting structured data from PDFs and scanned images. Each document flows through seven specialized agents (Intake → OCR → Classification → Extraction → Validation → Correction → Audit) with automatic retries, a human review queue, and a real-time Next.js dashboard.
 
